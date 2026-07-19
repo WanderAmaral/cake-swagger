@@ -60,7 +60,25 @@ class PostsTableTest extends TestCase
      */
     public function testValidationDefault(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $validPost = $this->Posts->newEntity([
+            'user_id' => 1,
+            'title' => 'Um post válido',
+            'body' => 'Conteúdo do post.',
+            'published' => true,
+        ]);
+        $this->assertEmpty($validPost->getErrors());
+
+        $invalidPost = $this->Posts->newEntity([
+            'user_id' => null,
+            'title' => '',
+            'body' => '',
+        ]);
+        $errors = $invalidPost->getErrors();
+
+        $this->assertArrayHasKey('user_id', $errors);
+        $this->assertArrayHasKey('title', $errors);
+        $this->assertArrayHasKey('body', $errors);
+        $this->assertArrayHasKey('published', $errors);
     }
 
     /**
@@ -71,6 +89,14 @@ class PostsTableTest extends TestCase
      */
     public function testBuildRules(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $post = $this->Posts->newEntity([
+            'user_id' => 999,
+            'title' => 'Usuário inexistente',
+            'body' => 'Este post não deve ser salvo.',
+            'published' => false,
+        ]);
+
+        $this->assertFalse($this->Posts->save($post));
+        $this->assertArrayHasKey('user_id', $post->getErrors());
     }
 }
