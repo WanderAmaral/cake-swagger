@@ -1,0 +1,296 @@
+openapi: 3.0.3
+info:
+  title: API de usuários com posts
+  description: API REST de exemplo construída com CakePHP 5 para gerenciar usuários e posts.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Ambiente local
+tags:
+  - name: Users
+    description: Operações de cadastro, consulta, atualização e exclusão de usuários
+  - name: Posts
+    description: Operações de criação e exclusão de posts
+paths:
+  /posts:
+    post:
+      tags: [Posts]
+      summary: Cria um post
+      operationId: createPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Post criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /posts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    delete:
+      tags: [Posts]
+      summary: Exclui um post
+      operationId: deletePost
+      responses:
+        '204':
+          description: Post excluído com sucesso; a resposta não possui conteúdo
+        '404':
+          $ref: '#/components/responses/PostNotFound'
+  /users:
+    get:
+      tags: [Users]
+      summary: Lista os usuários
+      operationId: listUsers
+      responses:
+        '200':
+          description: Lista de usuários retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+    post:
+      tags: [Users]
+      summary: Cria um usuário
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: Usuário criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Users]
+      summary: Consulta um usuário
+      operationId: getUser
+      responses:
+        '200':
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Atualiza um usuário
+      description: Substitui os dados editáveis enviados para o usuário.
+      operationId: replaceUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: Usuário atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Users]
+      summary: Exclui um usuário
+      description: Os posts do usuário também são excluídos pelo relacionamento do banco de dados.
+      operationId: deleteUser
+      responses:
+        '204':
+          description: Usuário excluído com sucesso; a resposta não possui conteúdo
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    UserId:
+      name: id
+      in: path
+      description: Identificador do usuário
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+    PostId:
+      name: id
+      in: path
+      description: Identificador do post
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      example: 7
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, created, modified]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          maxLength: 255
+          example: Wander Amaral
+        email:
+          type: string
+          format: email
+          example: wander@example.com
+        created:
+          type: string
+          format: date-time
+          example: '2026-07-17T10:30:00-03:00'
+        modified:
+          type: string
+          format: date-time
+          example: '2026-07-17T10:30:00-03:00'
+        posts:
+          type: array
+          description: Posts pertencentes ao usuário
+          items:
+            $ref: '#/components/schemas/Post'
+    UserInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: Wander Amaral
+        email:
+          type: string
+          format: email
+          example: wander@example.com
+        password:
+          type: string
+          format: password
+          maxLength: 255
+          writeOnly: true
+          example: senha-segura
+    UserUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: Wander Amaral da Silva
+        email:
+          type: string
+          format: email
+          example: wander.silva@example.com
+        password:
+          type: string
+          format: password
+          maxLength: 255
+          writeOnly: true
+          example: nova-senha-segura
+    UserResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+    Post:
+      type: object
+      required: [id, user_id, title, body, published, created, modified]
+      properties:
+        id:
+          type: integer
+          example: 1
+        user_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          maxLength: 255
+          example: Meu primeiro post
+        body:
+          type: string
+          example: Conteúdo do post.
+        published:
+          type: boolean
+          example: true
+        created:
+          type: string
+          format: date-time
+          example: '2026-07-17T10:30:00-03:00'
+        modified:
+          type: string
+          format: date-time
+          example: '2026-07-17T10:30:00-03:00'
+    PostInput:
+      type: object
+      required: [user_id, title, body, published]
+      properties:
+        user_id:
+          type: integer
+          minimum: 1
+          description: Identificador do usuário proprietário do post
+          example: 1
+        title:
+          type: string
+          maxLength: 255
+          example: Meu primeiro post
+        body:
+          type: string
+          example: Conteúdo do post.
+        published:
+          type: boolean
+          example: true
+    PostResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Post'
+    ValidationErrors:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: object
+          additionalProperties: true
+          example:
+            email:
+              _empty: Este campo não pode ficar vazio
+  responses:
+    ValidationError:
+      description: Os dados enviados são inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrors'
+    NotFound:
+      description: Usuário não encontrado
+    PostNotFound:
+      description: Post não encontrado
