@@ -19,8 +19,12 @@ class PostsController extends AppController
     {
         $post = $this->Posts->newEntity((array) $this->request->getData());
 
-        $this->Posts->save($post);
-
+        if (!$this->Posts->save($post)) {
+            return $this->json(
+                ['errors' => $post->getErrors()],
+                422,
+            );
+        }
         return $this->json(['data' => $post], 201);
     }
     public function delete(int $id): Response
